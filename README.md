@@ -92,11 +92,11 @@ adr_dir = "docs/adr"
 incident_dir = "incidents"
 chroma_db_dir = ".precedent/chroma"
 llm_provider = "gemini" # Options: "gemini" or "ollama"
-gemini_model = "gemini-2.5-flash"
+gemini_model = "gemini-3.5-flash"
 ollama_model = "llama3.2"
 ollama_base_url = "http://localhost:11434"
 default_policy = "ASK"
-similarity_threshold = 0.70
+similarity_threshold = 0.50
 ```
 
 ---

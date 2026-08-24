@@ -5,6 +5,27 @@ from precedent.models import ADR, PrecedentRecord, SourceType
 from precedent.ingestion.incident_parser import extract_frontmatter
 
 
+def _extract_body_affected_files(body: str) -> List[str]:
+    """Extract affected file paths from a Markdown body 'Affected Files:' list section."""
+    files: List[str] = []
+    section_match = re.search(
+        r"^\s*Affected\s+Files?:\s*$\n((?:^[ \t]*[-*][ \t]+.+$\n?)*)",
+        body,
+        re.IGNORECASE | re.MULTILINE,
+    )
+    if not section_match:
+        return files
+
+    for line in section_match.group(1).splitlines():
+        item = re.match(r"^[ \t]*[-*][ \t]+`?([^`\n]+)`?\s*$", line.strip())
+        if not item:
+            continue
+        candidate = item.group(1).strip()
+        if candidate and ("/" in candidate or "." in candidate):
+            files.append(candidate)
+    return files
+
+
 def parse_adr_file(file_path: Path) -> ADR:
     """Parse a single Markdown Architectural Decision Record (ADR)."""
     with open(file_path, "r", encoding="utf-8") as f:
@@ -40,6 +61,8 @@ def parse_adr_file(file_path: Path) -> ADR:
     affected = meta.get("affected_files", [])
     if isinstance(affected, str):
         affected = [f.strip() for f in affected.split(",")]
+    if not affected:
+        affected = _extract_body_affected_files(body)
 
     return ADR(
         id=str(meta.get("id", file_id)),

@@ -10,6 +10,4 @@ __pycache__/
 .mcp.json
 .vscode/mcp.json
 precedent.toml
-incidents/
-docs/
 *.egg-info/

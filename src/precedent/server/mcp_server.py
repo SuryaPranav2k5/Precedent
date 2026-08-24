@@ -13,13 +13,13 @@ from typing import Dict, Any, List, Optional
 
 from mcp.server.mcpserver import MCPServer
 
-from precedent.config import Config
+from precedent.config import Config, find_workspace_root
 from precedent.models import Decision
 from precedent.index.store import PrecedentStore
 from precedent.llm.provider import get_llm_provider
 from precedent.llm.explainer import generate_check_explanation
 from precedent.server.audit import log_audit_event
-from precedent.security import sanitize_file_path, redact_secrets, truncate_diff
+from precedent.security import sanitize_file_path, redact_secrets, truncate_diff, resolve_contained_path
 
 logger = logging.getLogger("precedent.server")
 
@@ -239,9 +239,8 @@ def execute_safe_edit_file(file_path: str, content: str, diff_summary: str = "")
                 "explanation": result.explanation,
             }, indent=2)
 
-        # 3. If ALLOW, perform actual safe file write
-        clean_path = sanitize_file_path(file_path)
-        target_file = Path(clean_path)
+        # 3. If ALLOW, perform contained safe file write (rejects paths outside workspace root)
+        target_file = resolve_contained_path(file_path, find_workspace_root())
         target_file.parent.mkdir(parents=True, exist_ok=True)
         target_file.write_text(content, encoding="utf-8")
 

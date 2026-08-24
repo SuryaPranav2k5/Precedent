@@ -1,3 +1,4 @@
+import logging
 import os
 from pathlib import Path
 from typing import List, Optional, Tuple, Dict, Any
@@ -13,6 +14,8 @@ from precedent.models import (
     SourceType,
 )
 from precedent.security import sanitize_file_path, truncate_diff, redact_secrets
+
+logger = logging.getLogger("precedent.store")
 
 
 class PrecedentStore:
@@ -112,7 +115,7 @@ class PrecedentStore:
                     matches.append(MatchResult(record=record, score=1.0, is_exact_path_match=True))
                     seen_ids.add(doc_id)
         except Exception as e:
-            print(f"Warning: Exact path query error: {e}")
+            logger.warning("Exact path query error: %s", e)
 
         # --- Tier 2: Vector Semantic Query ---
         query_str = f"File: {norm_path}\nDiff:\n{safe_diff}" if safe_diff else f"File: {norm_path}"
@@ -139,7 +142,7 @@ class PrecedentStore:
                     matches.append(MatchResult(record=record, score=sim_score, is_exact_path_match=False))
                     seen_ids.add(doc_id)
         except Exception as e:
-            print(f"Warning: Vector query error: {e}")
+            logger.warning("Vector query error: %s", e)
 
         # --- Deterministic Decision Logic (REQUIRE_CONFIRM when matched) ---
         has_exact = any(m.is_exact_path_match for m in matches)

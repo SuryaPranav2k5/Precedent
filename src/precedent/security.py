@@ -36,6 +36,24 @@ def sanitize_file_path(file_path: str) -> str:
     return "/".join(parts)
 
 
+def resolve_contained_path(file_path: str, workspace_root: Path) -> Path:
+    """Resolve a file path against the workspace root and guarantee containment.
+
+    Raises ValueError if the resolved path escapes the workspace root
+    (absolute paths, traversal, or symlink escape). Returns an absolute Path.
+    """
+    root = workspace_root.resolve()
+    candidate = Path(sanitize_file_path(file_path))
+    if not candidate.is_absolute():
+        candidate = root / candidate
+    resolved = candidate.resolve()
+    try:
+        resolved.relative_to(root)
+    except ValueError:
+        raise ValueError(f"Path escapes workspace root and was rejected: {file_path}")
+    return resolved
+
+
 def redact_secrets(text: str) -> str:
     """Mask high-entropy secrets and credential tokens to prevent leakage in logs/LLMs."""
     if not text:
