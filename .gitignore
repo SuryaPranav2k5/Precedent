@@ -1,0 +1,15 @@
+# Python & Environment
+.venv/
+__pycache__/
+*.pyc
+
+# Precedent local index & audit logs
+.precedent/
+
+# Local secrets & MCP configurations
+.mcp.json
+.vscode/mcp.json
+precedent.toml
+incidents/
+docs/
+*.egg-info/

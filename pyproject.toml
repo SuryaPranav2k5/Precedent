@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "precedent"
+version = "0.1.0"
+description = "MCP guardrail server giving AI coding agents grounded context on past incidents and ADRs"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "mcp>=1.0.0",
+    "chromadb>=0.4.0",
+    "sentence-transformers>=2.2.0",
+    "google-genai>=0.1.0",
+    "typer>=0.9.0",
+    "gitpython>=3.1.0",
+    "pydantic>=2.0.0",
+    "pyyaml>=6.0",
+]
+
+[project.scripts]
+precedent = "precedent.cli:app"
+precedent-server = "precedent.server.mcp_server:run_server"
